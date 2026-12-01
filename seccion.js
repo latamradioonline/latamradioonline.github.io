@@ -42,13 +42,28 @@ function getVideoEmbed(url){
   return null;
 }
 
+function isAudioFileUrl(url){
+  try{
+    const pathname=new URL(url).pathname;
+    return /\.(mp3|m4a|aac|ogg|wav|webm|flac)$/i.test(pathname);
+  }catch{return false;}
+}
+
 function renderItem(item){
   const card=document.createElement("article");
   card.className="public-content-card";
   const image=safeUrl(item.image_url);
   const link=safeUrl(item.media_url);
 
-  if(section=== "streaming" && link){
+  if(section==="podcast"&&link&&isAudioFileUrl(link)){
+    const player=document.createElement("audio");
+    player.className="podcast-audio-player";
+    player.controls=true;
+    player.preload="metadata";
+    player.src=link;
+    player.setAttribute("aria-label",`Reproducir ${item.title||"episodio de podcast"}`);
+    card.append(player);
+  }else if(section==="streaming"&&link){
     const media=document.createElement("div");
     media.className="streaming-player";
     const poster=document.createElement("img");
@@ -66,14 +81,14 @@ function renderItem(item){
 
     playButton.addEventListener("click",()=>{
       const embed=getVideoEmbed(link);
-      if(embed?.type=== "iframe"){
+      if(embed?.type==="iframe"){
         const iframe=document.createElement("iframe");
         iframe.src=embed.src;
         iframe.title=item.title||"Video";
         iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         iframe.allowFullscreen=true;
         media.replaceChildren(iframe);
-      }else if(embed?.type=== "video"){
+      }else if(embed?.type==="video"){
         const video=document.createElement("video");
         video.src=embed.src;
         video.poster=image||"malecon.jpg";
@@ -104,7 +119,7 @@ function renderItem(item){
     if(time)addText(body,"p",time,"schedule-time");
     if(item.days)addText(body,"p",item.days);
   }
-  if(link && section!== "streaming"){
+  if(link&&section!=="streaming"&&!(section==="podcast"&&isAudioFileUrl(link))){
     const a=document.createElement("a");
     a.className="button red";
     a.href=link;
