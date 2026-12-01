@@ -127,11 +127,11 @@ create policy "Admin manages news" on public.noticias
   with check (lower(auth.jwt() ->> 'email') = 'latamradio345@gmail.com');
 
 -- -----------------------------------------------------------------------------
--- Streaming, podcasts, playlists and schedule managed from the admin panel.
+-- Streaming, podcasts, playlists, schedule, and social links.
 -- -----------------------------------------------------------------------------
 create table if not exists public.site_content (
   id uuid primary key default gen_random_uuid(),
-  section text not null check (section in ('streaming','podcast','playlists','schedule')),
+  section text not null check (section in ('streaming','podcast','playlists','schedule','social')),
   title text not null,
   data jsonb not null default '{}'::jsonb,
   published boolean not null default false,
@@ -148,6 +148,11 @@ alter table public.site_content add column if not exists start_time time;
 alter table public.site_content add column if not exists end_time time;
 alter table public.site_content add column if not exists days text not null default '';
 alter table public.site_content add column if not exists updated_at timestamptz not null default now();
+
+-- Replace the generated section constraint so this migration also updates existing installations.
+alter table public.site_content drop constraint if exists site_content_section_check;
+alter table public.site_content add constraint site_content_section_check
+  check (section in ('streaming','podcast','playlists','schedule','social'));
 
 alter table public.site_content enable row level security;
 grant select on public.site_content to anon, authenticated;
