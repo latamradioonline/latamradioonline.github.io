@@ -170,15 +170,15 @@ create policy "Admin manages site content" on public.site_content
   with check (lower(auth.jwt() ->> 'email') = 'latamradio345@gmail.com');
 
 -- -----------------------------------------------------------------------------
--- Public news/content image bucket; only the configured admin may manage files.
+-- Public news/content image and audio bucket; only the configured admin may manage files.
 -- -----------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('site-content', 'site-content', true, 8388608,
-        array['image/jpeg','image/png','image/webp','image/gif'])
+        array['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/webm','audio/flac'])
 on conflict (id) do update
 set public = true,
     file_size_limit = 8388608,
-    allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif'];
+    allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/webm','audio/flac'];
 
 grant select on storage.objects to anon, authenticated;
 grant insert, update, delete on storage.objects to authenticated;

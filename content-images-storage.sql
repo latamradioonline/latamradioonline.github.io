@@ -1,11 +1,11 @@
--- Admin-only image upload setup for the private content editor.
+-- Admin-only image/audio upload setup for the private content editor.
 -- Run content-management.sql first, then run this file in Supabase SQL Editor.
 -- Only the configured admin email may upload, update, or delete files.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('site-content', 'site-content', true, 8388608, array['image/jpeg','image/png','image/webp','image/gif'])
+values ('site-content', 'site-content', true, 8388608, array['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/webm','audio/flac'])
 on conflict (id) do update set public = true, file_size_limit = 8388608,
-  allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif'];
+  allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/webm','audio/flac'];
 
 grant select on storage.objects to anon, authenticated;
 grant insert, update, delete on storage.objects to authenticated;
