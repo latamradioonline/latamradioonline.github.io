@@ -1,0 +1,2 @@
+/* Native players for uploaded podcast audio. */
+.podcast-audio-player{display:block;width:calc(100% - 36px);margin:18px auto 0}
